@@ -1,3 +1,4 @@
+import { ArrowDown } from "lucide-react";
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
@@ -22,11 +23,14 @@ import Activity from "./sections/Activity";
 import { CinematicIntro } from "./components/CinematicIntro";
 import { ScrollMotion } from "./components/ScrollMotion";
 import "./styles.css";
+import {Hero, Mark, Theme} from "./components/Hero";
+import "./phase.css";
 const links = [
   ["Work", "work"],
-  ["About", "about"],
   ["Skills", "skills"],
+  ["About", "about"],
   ["Experience", "experience"],
+  ["Contact","contact"],
 ];
 function Social() {
   return (
@@ -52,7 +56,7 @@ function Social() {
 function Brand() {
   return (
     <a className="brand" href="#top" aria-label="Madhu home">
-      <img src={import.meta.env.BASE_URL + "madhu.svg"} alt="MADHU" />
+      <Mark/><small>Developer &amp; Designer</small>
     </a>
   );
 }
@@ -71,7 +75,7 @@ function App() {
     [menu, setMenu] = useState(false),
     [resume, setResume] = useState(false),
     [copied, setCopied] = useState(""),
-    [active, setActive] = useState("work");
+    [active, setActive] = useState("");
   const menuBtn = useRef<HTMLButtonElement>(null);
   const finishIntro = useCallback(() => setIntro(false), []);
   useEffect(() => {
@@ -87,9 +91,9 @@ function App() {
       (es) => {
         for (const e of es) if (e.isIntersecting) setActive(e.target.id);
       },
-      { rootMargin: "0px 0px -55% 0px" },
+      { rootMargin: "-10% 0px -65% 0px" },
     );
-    links.forEach(([, id]) => io.observe(document.getElementById(id)!));
+    [...links, ["","top"],["","services"],["","resume"],["","github"]].forEach(([, id]) => io.observe(document.getElementById(id)!));
     return () => io.disconnect();
   }, []);
   useEffect(() => {
@@ -130,20 +134,20 @@ function App() {
           <div className="nav-wrap wrap">
             <Brand />
             <nav className="desktop" aria-label="Primary">
-              {links.map(([name, id]) => (
+              {links.filter(([,id]) => id !== "contact").map(([name, id]) => (
                 <a
-                  key={id}
+                  aria-label={name} key={id}
                   href={"#" + id}
+                  aria-current={active === id ? "location" : undefined}
                   className={active === id ? "current" : ""}
                 >
-                  {name}
+                  <span aria-hidden="true">{Array.from(name,(c,i)=><i key={i} data-char={c} style={{transitionDelay:i*18+"ms"}}>{c}</i>)}</span>
                 </a>
               ))}
             </nav>
             <div className="header-actions">
-              <a className="contact-nav" href="#contact">
-                Get in touch <ArrowUpRight size={15} />
-              </a>
+              <Theme/>
+              <a className="contact-nav" href="#contact" onClick={() => setMenu(false)}>Contact <ArrowDown aria-hidden="true"/></a>
               <button
                 ref={menuBtn}
                 aria-expanded={menu}
@@ -162,7 +166,7 @@ function App() {
               aria-label="Mobile navigation"
               className="mobile-menu-open"
             >
-              {[...links, ["Contact", "contact"]].map(([n, id]) => (
+              {[...links, ["Services","services"],["Résumés","resume"]].map(([n, id]) => (
                 <a key={id} href={"#" + id} onClick={() => setMenu(false)}>
                   {n}
                 </a>
@@ -171,10 +175,11 @@ function App() {
           )}
         </header>
         <main id="main">
-          <section className="home wrap" id="top">
+          <Hero ready={!intro}/>
+          <section className="bio wrap">
             <div>
-              <p className="greeting">HELLO, I'M</p>
-              <h1>Madhusudhanan S</h1>
+
+              <h2>Madhusudhanan S</h2>
               <p className="occupations">
                 Software Developer <span>|</span> AI Enthusiast <span>|</span>{" "}
                 Digital Creator

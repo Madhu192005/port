@@ -85,9 +85,11 @@ test("light theme, contact, downloads and reduced motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.goto("/");
-  await expect(page.getByLabel(/Switch to .* theme/)).toHaveCount(0);
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
-  await expect(page.locator(".stage, .knot, .webgl")).toHaveCount(0);
+  await page.getByRole("button", { name: "Use light mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".knot, .webgl")).toHaveCount(0);
+  await expect(page.locator(".stage .hero-portrait")).toBeVisible();
+  await expect(page.locator(".wave textPath")).toHaveAttribute("startOffset", "0");
   await page.getByRole("button", { name: "View Resume" }).click();
   const modal = page.getByRole("dialog");
   for (const a of await modal.getByRole("link").all()) {
@@ -222,24 +224,14 @@ test("cinematic transition, scroll motion and preview visibility", async ({
     if (message.type() === "error") errors.push(message.text());
   });
   await page.goto("/");
-  const title = page.getByRole("img", { name: "MADHUSUDHANAN S" });
-  await expect(title.locator(".intro-bolt")).toHaveCount(1);
-  await expect(title.locator(".intro-letter")).toHaveCount(14);
-  await expect(title.locator(".intro-letter").last()).toHaveCSS(
-    "fill-opacity",
-    "1",
-  );
-  await expect(page.locator(".intro")).toHaveCSS(
-    "background-color",
-    "rgb(255, 255, 255)",
-  );
-  await expect(page.locator(".intro")).toHaveCount(0, { timeout: 6000 });
-  await expect(page.locator(".home h1")).toHaveText("Madhusudhanan S");
-  expect(
-    await page
-      .locator(".home")
-      .evaluate((el) => el.getAnimations({ subtree: true }).length),
-  ).toBe(0);
+  await expect(page.locator(".loader strong")).toHaveText("MADHUSUDHANAN");
+  await expect(page.locator(".loader")).toHaveCount(0, { timeout: 6000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Madhusudhanan S");
+  await expect(page.locator(".hero-portrait")).toHaveJSProperty("naturalWidth", 548);
+  const ribbon = page.locator(".wave textPath");
+  await expect(ribbon).toHaveAttribute("startOffset", /^-/);
+  const offset = await ribbon.getAttribute("startOffset");
+  await expect.poll(() => ribbon.getAttribute("startOffset")).not.toBe(offset);
   await page.locator("#work").scrollIntoViewIfNeeded();
   await expect(page.locator(".scroll-progress")).toHaveCSS(
     "transform",

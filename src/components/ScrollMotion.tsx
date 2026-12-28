@@ -1,3 +1,4 @@
+import { gsap } from "gsap";
 import { useEffect } from "react";
 import "./interior.css";
 import "./journey.css";
@@ -7,7 +8,6 @@ export function ScrollMotion() {
     let disposed = false;
     let cleanup = () => {};
     async function setup() {
-      const { gsap } = await import("gsap");
       const { ScrollTrigger } = await import("gsap/ScrollTrigger");
       if (disposed) return;
       gsap.registerPlugin(ScrollTrigger);
