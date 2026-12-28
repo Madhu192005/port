@@ -83,49 +83,6 @@
   .scroll-linked .project-card h3 {
     translate: calc(var(--side) * var(--rest) * -18px) 0;
   }
-  .scroll-linked #about h2,
-  .scroll-linked .prose p,
-  .scroll-linked .timeline article > :is(small, div),
-  .scroll-linked .writing-card:has(.article-paper) {
-    --cut: calc(var(--phase, 1) * 125%);
-    clip-path: polygon(0 0, var(--cut) 0, calc(var(--cut) - 25%) 100%, 0 100%);
-  }
-  .scroll-linked #about h2,
-  .scroll-linked .prose p {
-    position: relative;
-    align-self: start;
-    overflow: clip;
-  }
-  .scroll-linked #about h2:before,
-  .scroll-linked .prose p:before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      105deg,
-      transparent 10%,
-      #267bff36 55%,
-      #2f67ff
-    );
-    clip-path: polygon(24% 0, 100% 0, 76% 100%, 0 100%);
-    transform: translateX(calc(var(--phase, 1) * 210% - 100%));
-  }
-  .scroll-linked #about h2:after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 36%;
-    height: 2px;
-    background: linear-gradient(90deg, #155bff, #7edbff);
-    transform-origin: left;
-    transform: scaleX(var(--phase, 1));
-  }
-  .scroll-linked .prose p {
-    --cut: calc(var(--phase, 1) * 130%);
-    clip-path: polygon(0 0, 100% 0, 100% calc(var(--cut) - 30%), 0 var(--cut));
-  }
   .service-grid {
     position: relative;
   }
@@ -168,68 +125,6 @@
   .scroll-linked .service-number {
     display: inline-block;
     translate: calc(22px * var(--rest)) 0;
-  }
-  .scroll-linked .skill-nav button {
-    position: relative;
-  }
-  .scroll-linked .category-bolt {
-    display: block;
-    position: absolute;
-    pointer-events: none;
-    top: 0;
-    bottom: -5px;
-    left: 1px;
-    width: 10px;
-    --draw: clamp(0, calc(var(--charge, 1) * var(--count) - var(--step)), 1);
-  }
-  .category-bolt:before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(#1d52ff, #159cff);
-    clip-path: polygon(
-      45% 0,
-      60% 0,
-      46% 41%,
-      100% 32%,
-      60% 100%,
-      45% 100%,
-      64% 42%,
-      10% 51%
-    );
-    mask: linear-gradient(black 0 0) top/100% calc(var(--draw) * 100%) no-repeat;
-  }
-  .category-bolt:after {
-    content: "";
-    position: absolute;
-    top: 42%;
-    left: -1px;
-    width: 14px;
-    height: 14px;
-    background: #0a66ff;
-    clip-path: polygon(
-      50% 0,
-      61% 37%,
-      100% 50%,
-      61% 61%,
-      50% 100%,
-      39% 61%,
-      0 50%,
-      39% 37%
-    );
-    opacity: calc(1 - abs(var(--draw) * 2 - 1));
-  }
-  .scroll-linked .skill-card {
-    animation: none;
-  }
-  .scroll-linked .glyph {
-    --offset: clamp(
-      0,
-      calc(1 - var(--icons, 1) * 1.6 + var(--step) * 0.065),
-      1
-    );
-    translate: calc(var(--offset) * 14px) calc(var(--offset) * 12px);
-    opacity: calc(1 - var(--offset) * 0.7);
   }
   .scroll-linked .timeline:after {
     content: "";

@@ -1,21 +1,40 @@
-import { ChevronDown, Award, Sparkles } from "lucide-react";
-import {
-  education,
-  experience,
-  services,
-  certs,
-  achievements,
-  articles,
-} from "../content";
+import { services } from "../content";
+import { Journey } from "./Journey";
 import { Label } from "../components/UI";
 import { ServiceArt } from "../components/ServiceArt";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 const SkillShowcase = lazy(() =>
   import("../components/SkillShowcase").then((module) => ({
     default: module.SkillShowcase,
   })),
 );
 export function DeferredSkills() {
+  const [load, setLoad] = useState(
+    () =>
+      Boolean(location.hash) ||
+      matchMedia("(prefers-reduced-motion:reduce)").matches,
+  );
+  useEffect(() => {
+    if (load) return;
+    const preference = matchMedia("(prefers-reduced-motion:reduce)");
+    function start() {
+      setLoad(true);
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) start();
+      },
+      { rootMargin: "125% 0px" },
+    );
+    observer.observe(document.getElementById("skills")!);
+    preference.addEventListener("change", start);
+    window.addEventListener("hashchange", start);
+    return () => {
+      observer.disconnect();
+      preference.removeEventListener("change", start);
+      window.removeEventListener("hashchange", start);
+    };
+  }, [load]);
   return (
     <div id="skills">
       <Suspense
@@ -25,7 +44,7 @@ export function DeferredSkills() {
           </div>
         }
       >
-        <SkillShowcase />
+        {load && <SkillShowcase />}
       </Suspense>
     </div>
   );
@@ -33,28 +52,6 @@ export function DeferredSkills() {
 export default function Background() {
   return (
     <>
-      <section id="about" className="section wrap">
-        <Label>About me</Label>
-        <div className="split">
-          <h2>
-            Behind the work<span>.</span>
-          </h2>
-          <div className="prose">
-            <p>
-              I’m Madhusudhanan, a Computer Science and Business Systems
-              graduate from Saranathan College of Engineering. My interests span
-              software engineering, artificial intelligence, business analytics,
-              UI/UX design and digital marketing.
-            </p>
-            <p>
-              I enjoy building practical applications, exploring emerging
-              technologies and solving problems through technology. My projects
-              range from AI assistants and inventory systems to machine
-              learning, systems programming and digital experiences.
-            </p>
-          </div>
-        </div>
-      </section>
       <section id="services" className="section wrap services-section">
         <Label>What I do</Label>
         <h2>
@@ -121,109 +118,7 @@ export default function Background() {
         </div>
       </section>
 
-      <section id="experience" className="section wrap">
-        <Label>Background</Label>
-        <h2>
-          Experience & education<span>.</span>
-        </h2>
-        <div className="timeline">
-          {experience.map(([role, org, date, desc]) => (
-            <div key={role}>
-              <article>
-                <small>{date}</small>
-                <div>
-                  <h3>{role}</h3>
-                  <strong>{org}</strong>
-                  <p>{desc}</p>
-                </div>
-              </article>
-            </div>
-          ))}
-          <article>
-            <small>{education[2]}</small>
-            <div>
-              <h3>{education[0]}</h3>
-              <strong>{education[1]}</strong>
-              <p>{education[3]}</p>
-            </div>
-          </article>
-        </div>
-        <details className="disclosure">
-          <summary>
-            Certifications <ChevronDown size={18} />
-          </summary>
-          <div className="credential-grid">
-            {certs.map((name, i) => (
-              <article className="credential-card" key={name}>
-                <span className="credential-logo" aria-hidden="true">
-                  {i === 2 || i === 3 ? (
-                    <img
-                      src={
-                        import.meta.env.BASE_URL +
-                        "icons/" +
-                        (i === 2 ? "hubspot" : "accenture") +
-                        ".svg"
-                      }
-                      alt=""
-                      width="26"
-                      height="26"
-                    />
-                  ) : null}
-                  {["ORACLE", "IBM", "HubSpot", "Accenture"][i]}
-                </span>
-                <Award size={18} />
-                <p>{name}</p>
-              </article>
-            ))}
-          </div>
-        </details>
-        <details className="disclosure">
-          <summary>
-            Achievements <ChevronDown size={18} />
-          </summary>
-          <div className="writing-grid">
-            {achievements.map((name) => (
-              <article className="writing-card" key={name}>
-                <Sparkles className="award-spark" size={17} />
-                <p>{name}</p>
-              </article>
-            ))}
-          </div>
-        </details>
-        <details className="disclosure">
-          <summary>
-            Technical writing <ChevronDown size={18} />
-          </summary>
-          <div className="writing-grid">
-            {articles.map(([title, platform]) => (
-              <article className="writing-card" key={title}>
-                <svg
-                  className="article-paper"
-                  aria-hidden="true"
-                  viewBox="0 0 24 26"
-                  width="19"
-                  height="21"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  fill="white"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 1H15L21 7V25H3ZM15 1V7H21" />
-                  <path
-                    className="article-ink"
-                    pathLength="1"
-                    d="M6 7h6M6 11h12M6 15h12M6 19h8"
-                  />
-                </svg>
-                <p>
-                  {title}
-                  <small>{platform}</small>
-                </p>
-              </article>
-            ))}
-          </div>
-        </details>
-      </section>
+      <Journey />
     </>
   );
 }

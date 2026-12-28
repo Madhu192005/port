@@ -16,7 +16,7 @@ const last = featured.length - 1;
 const reduced = "(prefers-reduced-motion: reduce)";
 type Renderer = ReturnType<typeof import("./cylinder").cylinder>;
 
-function magnet(e: PointerEvent<HTMLDivElement>) {
+export function magnet(e: PointerEvent<HTMLDivElement>) {
   if (e.pointerType !== "mouse" || matchMedia(reduced).matches) return;
   const el = (e.target as HTMLElement).closest<HTMLElement>("button,a");
   if (
@@ -43,6 +43,7 @@ export function Showcase({ onView }: { onView: (project: Project) => void }) {
   const frame = useRef({ turn: 0, entry: 1 });
   const renderer = useRef<Renderer>(undefined);
   const select = useRef<(i: number) => void>(() => {});
+  const drag = useRef<number | null>(null);
   const touch = useRef<[number, number] | null>(null);
   const [index, setIndex] = useState(0);
   const project = featured[index];
@@ -291,6 +292,36 @@ export function Showcase({ onView }: { onView: (project: Project) => void }) {
         </div>
         <div
           className="work-theatre"
+          role="group"
+          aria-label="Project carousel"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              step(e.key === "ArrowRight" ? 1 : -1);
+            }
+          }}
+          onPointerDown={(e) => {
+            if (
+              e.pointerType !== "mouse" ||
+              e.button !== 0 ||
+              (e.target as Element).closest("button")
+            )
+              return;
+            drag.current = e.clientX;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            if (drag.current === null) return;
+            const delta = e.clientX - drag.current;
+            if (Math.abs(delta) > Math.min(150, innerWidth * 0.14)) {
+              step(delta < 0 ? 1 : -1);
+              drag.current = e.clientX;
+            }
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null;
+          }}
           data-mode={webgl ? "webgl" : "css"}
           onTouchStart={(e) => {
             const t = e.touches[0];

@@ -9,8 +9,9 @@ export function ScrollMotion() {
     let cleanup = () => {};
     async function setup() {
       const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      const { SplitText } = await import("gsap/SplitText");
       if (disposed) return;
-      gsap.registerPlugin(ScrollTrigger);
+      gsap.registerPlugin(ScrollTrigger, SplitText);
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const main = document.querySelector("main")!;
@@ -51,27 +52,85 @@ export function ScrollMotion() {
           "top 74%",
         );
 
-        scrub("#about h2, .prose p", "top 99%", "top 72%");
         scrub(".service-grid > div:not(.launch-lane)", "top 99%", "top 60%");
-        scrub("#skills", "top 77%", "top 35%", "--icons");
-        scrub(
-          "#skills",
-          "top 76%",
-          () =>
-            matchMedia("(max-width:640px)").matches ? "top 20%" : "bottom 48%",
-          "--charge",
-          "none",
+        const split = SplitText.create(".intro-copy p", {
+          type: "lines",
+          mask: "lines",
+          autoSplit: true,
+          onSplit(self) {
+            return gsap.from(self.lines, {
+              yPercent: 105,
+              stagger: 0.07,
+              duration: 0.6,
+              scrollTrigger: {
+                trigger: ".intro-copy",
+                start: "top 92%",
+                toggleActions: "play none none reverse",
+              },
+            });
+          },
+        });
+        gsap.from("#resume button,#resume a", {
+          opacity: 0,
+          y: 16,
+          stagger: 0.09,
+          scrollTrigger: {
+            trigger: "#resume",
+            start: "top 95%",
+            toggleActions: "play none none reverse",
+          },
+        });
+        const curve =
+          document.querySelector<SVGPathElement>(".draw#career-curve")!;
+        const marker = document.querySelector<SVGEllipseElement>(".beacon")!;
+        const total = curve.getTotalLength();
+        function trace(progress: number) {
+          const point = curve.getPointAtLength(progress * total);
+          curve.style.strokeDasharray = String(total);
+          curve.style.strokeDashoffset = String((1 - progress) * total);
+          marker.setAttribute("cx", String(point.x));
+          marker.setAttribute("cy", String(point.y));
+        }
+        ScrollTrigger.create({
+          trigger: ".route",
+          start: "top 58%",
+          end: "bottom 58%",
+          onUpdate: (s) => trace(s.progress),
+          onRefresh: (s) => {
+            // Undo non-uniform viewBox scaling so the indicator stays round.
+            const svg = curve.ownerSVGElement!;
+            const radius = innerWidth <= 760 ? 6 : 10;
+            marker.setAttribute("rx", String(radius * 200 / svg.clientWidth));
+            marker.setAttribute("ry", String(radius * 900 / svg.clientHeight));
+            trace(s.progress);
+          },
+        });
+        scrub(".route article", "top 90%", "top 51%");
+        scrub(".credentials", "top 65%", "bottom 40%", "--deck", "none");
+        scrub(".spotlight", "top 62%", "bottom 38%", "--beam", "none");
+        scrub(".spotlight li, .journal article", "top 95%", "top 64%");
+        scrub("#contact", "top 98%", "top 38%", "--flight", "none");
+        gsap.from(".connections a", {
+          opacity: 0,
+          y: 65,
+          rotationX: -32,
+          stagger: 0.08,
+          duration: 0.65,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".connections",
+            start: "top 94%",
+            toggleActions: "play none none reverse",
+          },
+        });
+        const observer = new IntersectionObserver((entries) =>
+          entries.forEach((entry) =>
+            entry.target.classList.toggle("lit", entry.isIntersecting),
+          ),
         );
-        scrub(
-          ".timeline",
-          "top 74%",
-          "bottom 74%",
-          "--timeline-progress",
-          "none",
-        );
-        scrub(".timeline article", "top 91%", "top 60%");
-        scrub(".disclosure article", "top 99%", "top 75%");
-        scrub("#contact", "top 98%", "clamp(top 38%)", "--flight", "none");
+        document
+          .querySelectorAll(".connections,.explore")
+          .forEach((el) => observer.observe(el));
         scrub("footer", "top bottom", "clamp(top 75%)", "--footer-progress");
         const flight = { distance: 0 };
         gsap.to(flight, {
@@ -123,6 +182,11 @@ export function ScrollMotion() {
           .querySelectorAll("details,#skills")
           .forEach((el) => resize.observe(el));
         return () => {
+          curve.removeAttribute("style");
+          marker.setAttribute("cx", "100");
+          marker.setAttribute("cy", "896");
+          split.revert();
+          observer.disconnect();
           resize.disconnect();
           cancelAnimationFrame(frame);
           main.classList.remove("scroll-linked");

@@ -1,4 +1,4 @@
-import portrait from "../../assets/madhu-portrait.webp";
+import portrait from "../../assets/madhu-plaid.png";
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/barlow-condensed/latin-600.css";
 import {useLayoutEffect,useRef,useState} from "react";
@@ -85,7 +85,7 @@ export function Hero({ready}:{ready:boolean}){
     <div className="statement"><div>Building software.</div><div>Exploring intelligence<span>.</span></div></div>
     <h1 aria-label="Madhusudhanan S">{["Madhu","Sudhanan"].map(word=><span aria-hidden="true" key={word}>{Array.from(word,(c,i)=><i key={i}>{c}</i>)}</span>)}</h1>
     <Ribbon/>
-    <img className="hero-portrait" src={portrait} width="548" height="831" alt="Madhusudhanan S" fetchPriority="high" />
+    <img className="hero-portrait" src={portrait} width="1091" height="1442" alt="Madhusudhanan S" fetchPriority="high" />
     <a className="dial" href="#work" aria-label="Scroll to projects" onPointerMove={e=>{
       if(e.pointerType!=="mouse")return;
       const r=e.currentTarget.getBoundingClientRect();

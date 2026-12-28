@@ -33,7 +33,7 @@ export function cylinder(
     ring = new Group();
   scene.add(ring);
   const step = (2 * Math.PI) / images.length;
-  const span = step * 0.935;
+  const span = step * 0.92;
   const radius = 1 / span;
   const cards = images.map((image, i) => {
     const height = image.naturalHeight / image.naturalWidth;
@@ -131,7 +131,7 @@ export function cylinder(
     renderer.setSize(w, h, false);
     distance = w < 900 ? 6 : 4.2;
     camera.aspect = w / h;
-    horizontal = Math.max(w < 650 ? 1.24 : 1.64, 0.79 * camera.aspect);
+    horizontal = Math.max(w < 650 ? 1.2 : 1.46, 0.71 * camera.aspect);
     camera.fov =
       (360 / Math.PI) * Math.atan(horizontal / camera.aspect / (2 * distance));
     camera.updateProjectionMatrix();

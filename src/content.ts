@@ -2,6 +2,9 @@ import type { Project } from "./types";
 export const profile = {
   name: "Madhusudhanan S",
   brand: "MADHU",
+  medium: "https://medium.com/@madhusudhanan19042005",
+  hashnode: "https://hashnode.com/@madhu2005",
+  phone: "+919189253697",
   email: "madhusudhanan4321@gmail.com",
   github: "https://github.com/Madhu192005",
   linkedin: "https://www.linkedin.com/in/madhusudhanan-s-663b3a199/",
@@ -176,26 +179,16 @@ export const projects: Project[] = [
 ];
 export const skills: Record<string, string> = {
   Programming: "Java, Python, Rust (Basics), JavaScript, TypeScript, SQL",
-  Frontend: "HTML5, CSS3, JavaScript, React, Responsive Design",
-  Backend: "Node.js, Express.js, REST APIs, JWT, RBAC",
+  Frontend: "HTML5, CSS3, React",
+  Backend: "Node.js, Express.js, REST APIs, JWT",
   Databases: "MySQL, PostgreSQL, MongoDB",
   "AI and Machine Learning":
     "Machine Learning, RAG, ElevenLabs, Scikit-learn, Pandas, NumPy, Matplotlib",
-  "Cloud and Developer Tools":
-    "OCI, Docker (Basics), Git, GitHub, Postman, Capacitor",
-  Testing: "Selenium, Jira, API Testing, Test Cases",
-  "UI/UX":
-    "Figma, Canva, UI/UX Design, Wireframing, Prototyping, User Flows, User-Centered Design",
-  Analytics:
-    "Power BI, Microsoft Excel, Data Cleaning, Data Analysis, Data Visualization, Reporting, KPI Analysis",
-  "Business Analysis":
-    "Requirements Gathering, Business Process Analysis, User Stories, Gap Analysis, Stakeholder Analysis, SDLC, Agile, Scrum",
-  "Digital Marketing":
-    "On-page SEO, Off-page SEO, Technical SEO, Keyword Research, Content Marketing, Social Media Marketing, Copywriting, PPC Fundamentals, Email Marketing",
-  "Marketing Tools":
-    "Google Analytics 4, Google Ads, Meta Ads Manager, Google Search Console, Looker Studio, Mailchimp, HubSpot, WordPress",
-  "Soft Skills":
-    "Problem Solving, Creative Thinking, Analytical Thinking, Communication, Team Collaboration, Attention to Detail, Time Management, Adaptability",
+  "Cloud and Developer Tools": "OCI, Docker (Basics), Git, GitHub, Capacitor",
+  Testing: "Selenium, Postman",
+  "UI/UX": "Figma",
+  Analytics: "Power BI, Microsoft Excel, KPI Analysis",
+  "Digital Marketing": "Technical SEO, Google Analytics 4",
 };
 export const services = [
   [

@@ -56,6 +56,7 @@ test("filters, dialogs, focus and skills", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#collection");
   await page
+    .locator(".filters")
     .getByRole("button", { name: "UI/UX", exact: true })
     .first()
     .click();
@@ -65,7 +66,10 @@ test("filters, dialogs, focus and skills", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("Wireframes");
   await page.keyboard.press("Escape");
   await expect(card).toBeFocused();
-  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page
+    .locator(".filters")
+    .getByRole("button", { name: "All", exact: true })
+    .click();
   await expect(page.locator(".index-list button")).toHaveCount(12);
   await page.locator(".index-list button").first().click();
   await expect(page.getByRole("dialog").getByText("Live demo")).toHaveAttribute(
@@ -77,7 +81,7 @@ test("filters, dialogs, focus and skills", async ({ page }) => {
     .locator("#skills")
     .getByRole("button", { name: "Analytics", exact: true })
     .click();
-  await expect(page.locator(".skill-detail")).toContainText("KPI Analysis");
+  await expect(page.locator(".toolbox")).toContainText("KPI Analysis");
 });
 test("light theme, contact, downloads and reduced motion", async ({
   page,
@@ -202,35 +206,24 @@ test("featured previews, services, logos and project links", async ({
   );
   await page.keyboard.press("Escape");
   await expect(page.locator(".service-card")).toHaveCount(8);
+  await expect(page.locator(".credential")).toHaveCount(4);
+  await expect(page.locator(".spotlight li")).toHaveCount(5);
+  await expect(page.locator(".journal article")).toHaveCount(3);
+  await page.locator(".all-skills").click();
   await page
-    .locator("#experience")
-    .getByText("Certifications", { exact: true })
-    .click();
-  await expect(page.locator(".credential-card")).toHaveCount(4);
-  await page
-    .locator("#experience")
-    .getByText("Achievements", { exact: true })
-    .click();
-  await expect(page.locator("details[open] .writing-card")).toHaveCount(5);
-  await page
-    .locator("#experience")
-    .getByText("Technical writing", { exact: true })
-    .click();
-  await expect(page.locator("details[open] .writing-card")).toHaveCount(8);
-  await page
-    .locator(".skill-nav")
+    .locator(".tool-filter")
     .getByRole("button", { name: "Programming" })
     .click();
-  const logo = page.locator(".skill-card img").first();
+  const logo = page.locator(".toolbox li img").first();
   await expect(logo).toBeVisible();
   expect(
     await logo.evaluate((img: HTMLImageElement) => img.naturalWidth),
   ).toBeGreaterThan(0);
   await page
-    .locator(".skill-nav")
+    .locator(".tool-filter")
     .getByRole("button", { name: "Analytics" })
     .click();
-  await expect(page.locator(".skill-detail")).toContainText("KPI Analysis");
+  await expect(page.locator(".toolbox")).toContainText("KPI Analysis");
 });
 test("reduced motion skips cinematic introduction", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -246,14 +239,16 @@ test("cinematic transition, scroll motion and preview visibility", async ({
     if (message.type() === "error") errors.push(message.text());
   });
   await page.goto("/");
-  await expect(page.locator(".loader strong")).toHaveText("MADHUSUDHANAN");
-  await expect(page.locator(".loader")).toHaveCount(0, { timeout: 6000 });
+  await expect(page.locator(".storm svg[role=img]")).toHaveAccessibleName(
+    "MADHUSUDHANAN",
+  );
+  await expect(page.locator(".storm")).toHaveCount(0, { timeout: 6000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     "Madhusudhanan S",
   );
   await expect(page.locator(".hero-portrait")).toHaveJSProperty(
     "naturalWidth",
-    548,
+    1091,
   );
   const ribbon = page.locator(".wave textPath");
   await expect(ribbon).toHaveAttribute("startOffset", /^-/);
@@ -273,12 +268,15 @@ test("cinematic transition, scroll motion and preview visibility", async ({
   );
   await page.locator("#services").scrollIntoViewIfNeeded();
   await expect(page.locator(".service-active").first()).toBeVisible();
-  await page.locator("#skills").scrollIntoViewIfNeeded();
   await page
-    .locator(".skill-nav")
+    .locator("#skills")
+    .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await page.locator(".all-skills").click();
+  await page
+    .locator(".tool-filter")
     .getByRole("button", { name: "Databases" })
     .click();
-  await expect(page.locator(".skill-detail")).toContainText("PostgreSQL");
+  await expect(page.locator(".toolbox")).toContainText("PostgreSQL");
   expect(errors).toEqual([]);
 });
 
@@ -288,17 +286,20 @@ test("all service scenes and skill categories", async ({ page }) => {
   for (const art of await page.locator(".service-art").all()) {
     await art.scrollIntoViewIfNeeded();
     await expect(art).toHaveClass(/service-active/);
+    await expect(art).toHaveCSS("background-image", "none");
     expect(
       await art.evaluate((el) => el.getAnimations({ subtree: true }).length),
     ).toBeGreaterThan(0);
   }
-  await expect(page.locator(".skill-nav")).toBeVisible();
-  for (const button of await page.locator(".skill-nav button").all()) {
+  await page.locator(".all-skills").click();
+  await expect(page.locator(".tool-filter")).toBeVisible();
+  for (const button of await page.locator(".tool-filter button").all()) {
     await button.click();
-    await expect(page.locator(".skill-detail h3")).toHaveText(
+    if ((await button.innerText()) === "All") continue;
+    await expect(page.locator(".toolbox h3")).toHaveText(
       await button.innerText(),
     );
-    for (const card of await page.locator(".skill-card").all()) {
+    for (const card of await page.locator(".toolbox li").all()) {
       await card.scrollIntoViewIfNeeded();
       await expect(card.locator(".glyph > :first-child")).toBeVisible();
       await expect
@@ -338,7 +339,7 @@ for (const width of [390, 1280])
       await document.fonts.ready;
       document.querySelectorAll("details").forEach((el) => (el.open = true));
     });
-    await expect(page.locator(".skill-nav")).toBeVisible();
+    await expect(page.locator(".all-skills")).toBeVisible();
     // Wait two paints for ResizeObserver and the layout refresh after expansion.
     async function settle() {
       await page.evaluate(
@@ -355,13 +356,11 @@ for (const width of [390, 1280])
     await settle();
     for (const [selector, prop, ratio] of [
       ["#work", "--entry", 0.77],
-      ["#about h2", "--phase", 0.85],
+      [".route article", "--phase", 0.8],
       [".service-grid>div", "--phase", 0.8],
-      ["#skills", "--icons", 0.56],
-      [".timeline", "--timeline-progress", 0.58],
-      [".credential-card", "--phase", 0.87],
-      [".writing-card:has(.award-spark)", "--phase", 0.87],
-      [".writing-card:has(.article-paper)", "--phase", 0.87],
+      [".credentials", "--deck", 0.53],
+      [".spotlight li", "--phase", 0.87],
+      [".journal article", "--phase", 0.87],
       ["#contact", "--flight", 0.77],
     ] as const) {
       const target = page.locator(selector).first();
@@ -415,15 +414,15 @@ for (const width of [390, 1280])
     expect(await position()).toBeCloseTo(start, 2);
     const pen = await center(".writing-pen");
     await expect(pen).toHaveCSS("animation-play-state", "running");
-    await center(".timeline");
+    await center(".route");
     await expect(pen).toHaveCSS("animation-play-state", "paused");
 
-    const email = await center(".contact-line a");
+    const email = await center(".connections a");
     await email.focus();
     await expect(email).toBeFocused();
-    await expect(page.locator(".plane")).toHaveCSS("offset-distance", "100%");
+    await expect(page.locator(".connections")).toHaveClass(/lit/);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(page.locator(".mail-flight")).toBeHidden();
+    await expect(page.locator(".static-tools")).toBeVisible();
     await expect(page.locator(".work-theatre")).toHaveAttribute(
       "data-mode",
       "css",
