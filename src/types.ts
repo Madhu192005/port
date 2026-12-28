@@ -16,5 +16,11 @@ export interface Project {
   repo?: string;
   demo?: string;
   screenshot?: string;
+  showcase?: {
+    label: string;
+    problem: string;
+    summary: string;
+    illustration?: boolean;
+  };
   features?: string[];
 }

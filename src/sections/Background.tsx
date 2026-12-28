@@ -15,7 +15,7 @@ const SkillShowcase = lazy(() =>
     default: module.SkillShowcase,
   })),
 );
-function DeferredSkills() {
+export function DeferredSkills() {
   return (
     <div id="skills">
       <Suspense
@@ -120,7 +120,7 @@ export default function Background() {
           ))}
         </div>
       </section>
-      <DeferredSkills />
+
       <section id="experience" className="section wrap">
         <Label>Background</Label>
         <h2>

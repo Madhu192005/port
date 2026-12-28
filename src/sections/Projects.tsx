@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { ArrowUpRight, ArrowRight, Layers2 } from "lucide-react";
+import { ArrowUpRight, Layers2 } from "lucide-react";
 import { projects } from "../content";
 import { filters, type Filter, type Project } from "../types";
 import { Modal, Label, External } from "../components/UI";
 import { ProjectPreview } from "../components/ProjectPreview";
+import { Showcase } from "../components/Showcase";
+import { DeferredSkills } from "./Background";
+
 export function selected(filter: Filter) {
   return filter === "All"
     ? projects
@@ -14,44 +17,8 @@ export default function Projects() {
     [filter, setFilter] = useState<Filter>("All");
   return (
     <>
-      <section id="work" className="section work wrap">
-        <Label>Project showcase</Label>
-        <div className="section-heading">
-          <h2>
-            Selected work<span>.</span>
-          </h2>
-          <a className="inline-link" href="#collection">
-            Project index <ArrowRight size={16} />
-          </a>
-        </div>
-        <div className="featured">
-          {projects.slice(0, 4).map((p, i) => (
-            <div key={p.title}>
-              <button className="project-card" onClick={() => setDetail(p)}>
-                <div className={"art art-" + i}>
-                  <ProjectPreview
-                    kind={
-                      (["echo", "supply", "zip", "electricity"] as const)[i]
-                    }
-                  />
-                  <span aria-hidden="true" className="shutters" />
-                  <span className="art-id">PROJECT / 0{i + 1}</span>
-                  <span className="open-card">
-                    <ArrowUpRight size={20} />
-                  </span>
-                </div>
-                <div className="category">{p.category}</div>
-                <h3>{p.title}</h3>
-                <div className="tags">
-                  {p.stack.slice(0, 4).map((t) => (
-                    <span key={t}>{t}</span>
-                  ))}
-                </div>
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Showcase onView={setDetail} />
+      <DeferredSkills />
       <section id="collection" className="section wrap">
         <Label>Collection</Label>
         <div className="section-heading">
@@ -84,24 +51,54 @@ export default function Projects() {
       </section>
       {detail && (
         <Modal title={detail.title} onClose={() => setDetail(null)}>
-          <div className="category">{detail.category}</div>
-          {projects.indexOf(detail) < 4 && (
-            <ProjectPreview
-              kind={
-                (["echo", "supply", "zip", "electricity"] as const)[
-                  projects.indexOf(detail)
-                ]
-              }
-            />
+          <div className="project-category">{detail.category}</div>
+          {detail.screenshot && (
+            <figure>
+              <img
+                src={detail.screenshot}
+                alt={
+                  detail.title +
+                  (detail.showcase?.illustration
+                    ? " illustration"
+                    : " screenshot")
+                }
+              />
+              {detail.showcase?.illustration && (
+                <figcaption>Illustrative preview</figcaption>
+              )}
+            </figure>
+          )}
+          {detail.showcase && (
+            <>
+              <h3>Problem</h3>
+              <p>{detail.showcase.problem}</p>
+              <h3>Solution</h3>
+            </>
           )}
           <p>{detail.description}</p>
           {detail.features && (
-            <ul className="project-features">
-              {detail.features.map((feature) => (
-                <li key={feature}>{feature}</li>
-              ))}
-            </ul>
+            <>
+              <h3>Key features</h3>
+              <ul className="project-features">
+                {detail.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+            </>
           )}
+          {projects.indexOf(detail) < 4 && (
+            <details className="workflow">
+              <summary>Illustrative workflow</summary>
+              <ProjectPreview
+                kind={
+                  (["echo", "supply", "zip", "electricity"] as const)[
+                    projects.indexOf(detail)
+                  ]
+                }
+              />
+            </details>
+          )}
+          <h3>Technology</h3>
           <div className="tags">
             {detail.stack.map((t) => (
               <span key={t}>{t}</span>

@@ -50,7 +50,7 @@ export function ScrollMotion() {
           "top 99%",
           "top 74%",
         );
-        scrub(".featured > div", "top 99%", "top 55%");
+
         scrub("#about h2, .prose p", "top 99%", "top 72%");
         scrub(".service-grid > div:not(.launch-lane)", "top 99%", "top 60%");
         scrub("#skills", "top 77%", "top 35%", "--icons");

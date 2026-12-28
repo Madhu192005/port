@@ -67,7 +67,7 @@ test("filters, dialogs, focus and skills", async ({ page }) => {
   await expect(card).toBeFocused();
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(page.locator(".index-list button")).toHaveCount(12);
-  await page.locator(".project-card").first().click();
+  await page.locator(".index-list button").first().click();
   await expect(page.getByRole("dialog").getByText("Live demo")).toHaveAttribute(
     "href",
     /voice-core/,
@@ -89,7 +89,10 @@ test("light theme, contact, downloads and reduced motion", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator(".knot, .webgl")).toHaveCount(0);
   await expect(page.locator(".stage .hero-portrait")).toBeVisible();
-  await expect(page.locator(".wave textPath")).toHaveAttribute("startOffset", "0");
+  await expect(page.locator(".wave textPath")).toHaveAttribute(
+    "startOffset",
+    "0",
+  );
   await page.getByRole("button", { name: "View Resume" }).click();
   const modal = page.getByRole("dialog");
   for (const a of await modal.getByRole("link").all()) {
@@ -154,25 +157,44 @@ test("featured previews, services, logos and project links", async ({
   page,
 }) => {
   await page.goto("/#work");
-  await expect(page.locator(".project-card")).toHaveCount(4);
-  await expect(page.locator(".project-card h3")).toHaveText([
+  const choices = page.locator(".work-bottom button");
+  await expect(choices).toHaveCount(5);
+  expect(
+    await choices.evaluateAll((nodes) =>
+      nodes.map((n) => n.getAttribute("aria-label")),
+    ),
+  ).toEqual([
     "Echo Base AI",
     "Supply Chain and Inventory Management",
     "ZIP Compression and Decompression CLI",
     "Electricity Demand Prediction",
+    "SEO Growth and Website Optimization",
   ]);
   await expect(page.getByText("Sweety")).toHaveCount(0);
   await expect(page.getByText("WasteWise AI")).toHaveCount(0);
+  await choices.nth(2).click();
+  await expect(page.locator(".work-title h3[aria-label]")).toHaveAccessibleName(
+    /ZIP Compression/,
+  );
+  await page.getByRole("button", { name: "View Project" }).click();
+  await page
+    .getByText("Illustrative workflow", { exact: true })
+    .first()
+    .click();
   await expect(page.locator(".terminal-preview")).toBeVisible();
-  await expect(page.locator(".forecast-preview")).toBeVisible();
-  await page.locator(".project-card").nth(2).click();
   await expect(page.getByRole("dialog")).toContainText("Safe error handling");
   await expect(page.getByRole("dialog").getByText("GitHub")).toHaveAttribute(
     "href",
     /Zip-Compression-Decompression/,
   );
   await page.keyboard.press("Escape");
-  await page.locator(".project-card").nth(3).click();
+  await choices.nth(3).click();
+  await expect(page.locator(".work-title h3[aria-label]")).toHaveAccessibleName(
+    /Electricity/,
+  );
+  await page.getByRole("button", { name: "View Project" }).click();
+  await page.locator(".workflow summary").click();
+  await expect(page.locator(".forecast-preview")).toBeVisible();
   await expect(page.getByRole("dialog")).toContainText("Demand forecasting");
   await expect(page.getByRole("dialog").getByText("GitHub")).toHaveAttribute(
     "href",
@@ -226,19 +248,29 @@ test("cinematic transition, scroll motion and preview visibility", async ({
   await page.goto("/");
   await expect(page.locator(".loader strong")).toHaveText("MADHUSUDHANAN");
   await expect(page.locator(".loader")).toHaveCount(0, { timeout: 6000 });
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Madhusudhanan S");
-  await expect(page.locator(".hero-portrait")).toHaveJSProperty("naturalWidth", 548);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+    "Madhusudhanan S",
+  );
+  await expect(page.locator(".hero-portrait")).toHaveJSProperty(
+    "naturalWidth",
+    548,
+  );
   const ribbon = page.locator(".wave textPath");
   await expect(ribbon).toHaveAttribute("startOffset", /^-/);
   const offset = await ribbon.getAttribute("startOffset");
   await expect.poll(() => ribbon.getAttribute("startOffset")).not.toBe(offset);
-  await page.locator("#work").scrollIntoViewIfNeeded();
+  await page
+    .locator("#work")
+    .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await expect(page.locator(".scroll-progress")).toHaveCSS(
     "transform",
     /matrix/,
   );
-  await expect(page.locator(".echo-preview")).toHaveClass(/preview-playing/);
-  await expect(page.locator(".supply-preview")).toHaveClass(/preview-playing/);
+  await expect(page.locator(".work-theatre canvas")).toBeInViewport();
+  await expect(page.locator(".work-fallback img").first()).toHaveJSProperty(
+    "complete",
+    true,
+  );
   await page.locator("#services").scrollIntoViewIfNeeded();
   await expect(page.locator(".service-active").first()).toBeVisible();
   await page.locator("#skills").scrollIntoViewIfNeeded();
@@ -322,7 +354,7 @@ for (const width of [390, 1280])
     }
     await settle();
     for (const [selector, prop, ratio] of [
-      [".featured>div", "--phase", 0.77],
+      ["#work", "--entry", 0.77],
       ["#about h2", "--phase", 0.85],
       [".service-grid>div", "--phase", 0.8],
       ["#skills", "--icons", 0.56],
@@ -392,7 +424,10 @@ for (const width of [390, 1280])
     await expect(page.locator(".plane")).toHaveCSS("offset-distance", "100%");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(page.locator(".mail-flight")).toBeHidden();
-    await expect(page.locator(".shutters").first()).toBeHidden();
+    await expect(page.locator(".work-theatre")).toHaveAttribute(
+      "data-mode",
+      "css",
+    );
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);

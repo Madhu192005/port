@@ -25,6 +25,7 @@ export function Modal({
   useEffect(() => {
     const d = ref.current,
       opener = document.activeElement as HTMLElement;
+    const origin = window.scrollY;
     d?.showModal();
     const old = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -33,6 +34,8 @@ export function Modal({
       document.body.style.overflow = old;
       d?.close();
       opener?.focus({ preventScroll: true });
+      if (window.scrollY !== origin)
+        window.scrollTo({ top: origin, behavior: "instant" });
     };
   }, []);
   return (

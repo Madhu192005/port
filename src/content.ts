@@ -11,6 +11,13 @@ const repo = (name: string) => profile.github + "/" + name;
 export const projects: Project[] = [
   {
     title: "Echo Base AI",
+    screenshot: "work/echo.webp",
+    showcase: {
+      label: "Echo Base AI",
+      summary: "A multilingual AI voice assistant for laptop troubleshooting.",
+      problem:
+        "How can laptop users get troubleshooting help in their own language?",
+    },
     category: "AI / Software Development",
     filters: ["Software", "AI/ML"],
     description:
@@ -21,6 +28,14 @@ export const projects: Project[] = [
   },
   {
     title: "Supply Chain and Inventory Management",
+    screenshot: "work/supply.webp",
+    showcase: {
+      label: "Supply Chain",
+      summary:
+        "Stock audits, procurement tracking and supplier reliability in one place.",
+      problem:
+        "How can a team audit stock and monitor procurement across different access roles?",
+    },
     category: "Full Stack / Business Analysis",
     filters: ["Software", "Analytics"],
     description:
@@ -30,6 +45,15 @@ export const projects: Project[] = [
   },
   {
     title: "ZIP Compression and Decompression CLI",
+    screenshot: "work/zip.webp",
+    showcase: {
+      label: "ZIP CLI",
+      summary:
+        "A Rust command-line tool for archiving files and folders with DEFLATE.",
+      problem:
+        "How can a command-line tool archive entire directory trees and extract them safely?",
+      illustration: true,
+    },
     category: "Systems Programming",
     filters: ["Software"],
     description:
@@ -45,6 +69,15 @@ export const projects: Project[] = [
   },
   {
     title: "Electricity Demand Prediction",
+    screenshot: "work/demand.webp",
+    showcase: {
+      label: "Electricity Demand",
+      summary:
+        "A model that forecasts electricity demand from past consumption.",
+      problem:
+        "How can historical consumption inform electricity demand forecasts?",
+      illustration: true,
+    },
     category: "Machine Learning",
     filters: ["AI/ML", "Analytics"],
     description:
@@ -116,6 +149,13 @@ export const projects: Project[] = [
   },
   {
     title: "SEO Growth and Website Optimization",
+    screenshot: "work/seo.webp",
+    showcase: {
+      label: "SEO Growth",
+      summary: "A digital marketing agency website and SEO demonstration.",
+      problem:
+        "How can a digital agency present its services and help visitors find the next step?",
+    },
     category: "Digital Marketing",
     filters: ["Digital Marketing"],
     description:
@@ -125,6 +165,7 @@ export const projects: Project[] = [
   },
   {
     title: "Personal Portfolio",
+    screenshot: "work/portfolio.webp",
     category: "Web Development",
     filters: ["Software"],
     description:

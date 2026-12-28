@@ -52,3 +52,28 @@ it("hides missing resume downloads", () => {
   expect(html).not.toContain("href=");
   expect(html.match(/unavailable/g)).toHaveLength(3);
 });
+
+import { featured, position, offset } from "../src/components/gallery";
+describe("cylindrical gallery", () => {
+  it("uses only projects with a configured preview", () => {
+    expect(featured).toHaveLength(5);
+    expect(
+      featured.every(
+        (project) => projects.includes(project) && project.screenshot,
+      ),
+    ).toBe(true);
+  });
+  it("centers every scroll stop in both directions", () => {
+    for (const i of [0, 1, 2, 3, 4, 3, 2, 1, 0]) {
+      expect(position(i / 4)).toBe(i);
+      expect(offset(i, position(i / 4))).toBe(0);
+    }
+    expect(position(-1)).toBe(0);
+    expect(position(2)).toBe(4);
+  });
+  it("wraps the visible neighbours and interpolates between stops", () => {
+    expect(offset(0, 4)).toBe(1);
+    expect(offset(4, 0)).toBe(-1);
+    expect(position(0.125)).toBeCloseTo(0.5);
+  });
+});
